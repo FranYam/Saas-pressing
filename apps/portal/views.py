@@ -306,7 +306,14 @@ class PortalCollecteView(APIView):
 
         serializer = CollectionInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        commande = create_collection_order(client=client, **serializer.validated_data)
+        collecte = serializer.validated_data
+        commande = create_collection_order(
+            client=client,
+            address=collecte["collect_address"],
+            slot=collecte["creneau"],
+            notes=collecte["notes"],
+            items=collecte["articles"],
+        )
 
         data = CommandeSerializer(commande).data
         return Response(data, status=201)
